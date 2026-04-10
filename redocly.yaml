@@ -1,0 +1,6 @@
+extends:
+  - recommended
+
+apis:
+  example@v1:
+    root: ./api.yml

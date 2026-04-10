@@ -1,0 +1,254 @@
+openapi: "3.0.3"
+info:
+  title: Foobar
+  description: Xyz
+  version: "0.1.0"
+paths:
+  /areas:
+    post:
+      operationId: createArea
+      summary: Create a new area
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewArea"
+      responses:
+        "201":
+          description: Area created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Area"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    get:
+      operationId: listAreas
+      summary: List all areas
+      responses:
+        "200":
+          description: List of areas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Area"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /locators:
+    post:
+      operationId: createLocator
+      summary: Create a new locator
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewLocator"
+      responses:
+        "201":
+          description: Locator created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Locator"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    get:
+      operationId: listLocators
+      summary: List all locators
+      responses:
+        "200":
+          description: List of locators
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Locator"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  schemas:
+    AreaName:
+      type: string
+      description: name of the area
+      maxLength: 128
+    AreaDescription:
+      type: string
+      description: Optional description of the area
+      maxLength: 256
+    AreaWidth:
+      type: integer
+      description: Width of the area in centimeters
+      minimum: 0
+      maximum: 1024
+    AreaHeight:
+      type: integer
+      description: Height of the area in centimeters
+      minimum: 0
+      maximum: 1024
+
+    NewArea:
+      type: object
+      required: [name, width, height]
+      properties:
+        name:
+          $ref: "#/components/schemas/AreaName"
+        description:
+          $ref: "#/components/schemas/AreaDescription"
+        width:
+          $ref: "#/components/schemas/AreaWidth"
+        height:
+          $ref: "#/components/schemas/AreaHeight"
+    Area:
+      type: object
+      required: [id, name, width, height]
+      properties:
+        id:
+          type: integer
+          description: Unique identifier of the area
+        name:
+          $ref: "#/components/schemas/AreaName"
+        description:
+          $ref: "#/components/schemas/AreaDescription"
+        width:
+          $ref: "#/components/schemas/AreaWidth"
+        height:
+          $ref: "#/components/schemas/AreaHeight"
+    LocatorName:
+      type: string
+      description: Name of the locator
+      maxLength: 128
+    LocatorPitch:
+      type: number
+      format: double
+      description: Pitch angle in degrees
+      minimum: -90
+      maximum: 90
+    LocatorRoll:
+      type: number
+      format: double
+      description: Roll angle in degrees
+      minimum: -180
+      maximum: 180
+
+    NewLocatorCeiling:
+      type: object
+      required: [name, installationMethod]
+      properties:
+        name:
+          $ref: "#/components/schemas/LocatorName"
+        installationMethod:
+          type: string
+          enum: ["Ceiling"]
+    NewLocatorFloor:
+      type: object
+      required: [name, installationMethod]
+      properties:
+        name:
+          $ref: "#/components/schemas/LocatorName"
+        installationMethod:
+          type: string
+          enum: ["Floor"]
+    NewLocatorManual:
+      type: object
+      required: [name, installationMethod, pitch, roll]
+      properties:
+        name:
+          $ref: "#/components/schemas/LocatorName"
+        installationMethod:
+          type: string
+          enum: ["Manual"]
+        pitch:
+          $ref: "#/components/schemas/LocatorPitch"
+        roll:
+          $ref: "#/components/schemas/LocatorRoll"
+    NewLocator:
+      oneOf:
+        - $ref: "#/components/schemas/NewLocatorCeiling"
+        - $ref: "#/components/schemas/NewLocatorFloor"
+        - $ref: "#/components/schemas/NewLocatorManual"
+      discriminator:
+        propertyName: installationMethod
+        mapping:
+          Ceiling: "#/components/schemas/NewLocatorCeiling"
+          Floor: "#/components/schemas/NewLocatorFloor"
+          Manual: "#/components/schemas/NewLocatorManual"
+
+    LocatorCeiling:
+      type: object
+      required: [id, name, installationMethod]
+      properties:
+        id:
+          type: integer
+          description: Unique identifier of the locator
+        name:
+          $ref: "#/components/schemas/LocatorName"
+        installationMethod:
+          type: string
+          enum: ["Ceiling"]
+    LocatorFloor:
+      type: object
+      required: [id, name, installationMethod]
+      properties:
+        id:
+          type: integer
+          description: Unique identifier of the locator
+        name:
+          $ref: "#/components/schemas/LocatorName"
+        installationMethod:
+          type: string
+          enum: ["Floor"]
+    LocatorManual:
+      type: object
+      required: [id, name, installationMethod, pitch, roll]
+      properties:
+        id:
+          type: integer
+          description: Unique identifier of the locator
+        name:
+          $ref: "#/components/schemas/LocatorName"
+        installationMethod:
+          type: string
+          enum: ["Manual"]
+        pitch:
+          $ref: "#/components/schemas/LocatorPitch"
+        roll:
+          $ref: "#/components/schemas/LocatorRoll"
+    Locator:
+      oneOf:
+        - $ref: "#/components/schemas/LocatorCeiling"
+        - $ref: "#/components/schemas/LocatorFloor"
+        - $ref: "#/components/schemas/LocatorManual"
+      discriminator:
+        propertyName: installationMethod
+        mapping:
+          Ceiling: "#/components/schemas/LocatorCeiling"
+          Floor: "#/components/schemas/LocatorFloor"
+          Manual: "#/components/schemas/LocatorManual"
+
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
